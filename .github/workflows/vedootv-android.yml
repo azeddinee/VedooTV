@@ -136,7 +136,7 @@ jobs:
         # Bundle ARMv7, ARM64, x86 and x86_64 native libraries in one APK.
         # Keep resource shrinking disabled: it previously removed dynamically
         # referenced icons and caused startup to hang.
-        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x86,android-x64
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
