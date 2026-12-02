@@ -126,13 +126,17 @@ jobs:
         # bundling native libraries for unrelated x86 / 32-bit devices.
         # Keep resource shrinking disabled in build.gradle.kts: it previously
         # removed dynamically referenced icons and caused startup to hang.
-        run: flutter build apk --release --target-platform android-arm64
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          mkdir -p build/vedootv-apk-archives
+          cp build/app/outputs/flutter-apk/app-release.apk build/vedootv-apk-archives/app-release-arm64.apk
 
-      - name: Build optimized ARMv7 release APK
+      - name: Build Universal release APK
         if: env.RELEASE_SIGNING_READY == 'true'
-        # Additional 32-bit ARM build for older Android / Fire TV hardware.
-        # Use a separate build directory so this cannot overwrite the ARM64 APK.
-        run: flutter build apk --release --target-platform android-arm --build-dir build/armv7
+        # Bundle ARMv7, ARM64, x86 and x86_64 native libraries in one APK.
+        # Keep resource shrinking disabled: it previously removed dynamically
+        # referenced icons and caused startup to hang.
+        run: flutter build apk --release --target-platform android-arm,android-arm64,android-x86,android-x64
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -147,16 +151,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vedootv-android-release-arm64
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/vedootv-apk-archives/app-release-arm64.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload optimized ARMv7 release APK
+      - name: Upload Universal release APK
         if: env.RELEASE_SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: vedootv-android-release-armv7
-          path: build/armv7/app/outputs/flutter-apk/app-release.apk
+          name: vedootv-android-release-universal
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
 # Signed release build trigger after permanent signing-key setup.
